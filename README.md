@@ -75,6 +75,14 @@ Godot solo se usa para jugar: la generación, las métricas y el aprendizaje
 siguen hechos a mano en Rust. El script busca el ejecutable en la variable
 `GODOT`, en el `PATH` o en la carpeta de la versión anterior del proyecto.
 
+## Modelos entrenados
+
+El repositorio incluye los modelos ya entrenados en `modelos/`: la red de
+naturalidad (`naturalidad.nng`) y el agente A2C (`agente.rla`), con sus curvas
+de entrenamiento en CSV y SVG. Así el juego y los comandos que los usan
+funcionan sin entrenar nada. Las órdenes de las secciones siguientes los
+vuelven a generar.
+
 ## Red de naturalidad (cross-entropy)
 
 Un MLP aprende a predecir cada tile a partir de su contexto en los niveles de
@@ -116,7 +124,7 @@ cargo run --release -- entrenar-pg      # informe en resultados/pg
 ## Experimentos
 
 ```sh
-cargo run --release -- experimentos     # lista e1 a e10
+cargo run --release -- experimentos     # lista e1 a e11
 cargo run --release -- experimento e1 --repeticiones 30
 cargo run --release -- experimento todos --repeticiones 30 --naturalidad modelos/naturalidad.nng
 ```

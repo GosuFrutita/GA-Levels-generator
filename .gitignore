@@ -2,5 +2,4 @@
 /resultados
 *.tmp
 /data
-/modelos
 /godot/.godot
