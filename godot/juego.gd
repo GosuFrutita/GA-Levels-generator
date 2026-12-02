@@ -93,7 +93,9 @@ var contador_generados := 0
 
 func _ready() -> void:
 	raiz = ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
-	binario = raiz.path_join("target/release/nivelga")
+	# En Windows el ejecutable lleva la extensión .exe.
+	var nombre := "nivelga.exe" if OS.get_name() == "Windows" else "nivelga"
+	binario = raiz.path_join("target/release").path_join(nombre)
 	dir_juego = raiz.path_join("resultados/juego")
 	dir_evolucion = raiz.path_join("godot/evolucion")
 	DirAccess.make_dir_recursive_absolute(dir_juego)
@@ -105,7 +107,7 @@ func _ready() -> void:
 	if nivel_fijo != "":
 		_cargar(nivel_fijo)
 	elif not FileAccess.file_exists(binario):
-		aviso.text = "No encuentro %s.\nCompila antes con: cargo build --release" % binario
+		aviso.text = "No encuentro %s.\nPrepara el proyecto con scripts/preparar (sh o ps1)." % binario
 	else:
 		_mostrar_menu()
 

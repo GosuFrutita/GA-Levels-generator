@@ -1,0 +1,6 @@
+[toolchain]
+# Versión de Rust con la que se probó el proyecto. rustup la instala sola
+# la primera vez que se ejecuta cargo en este directorio.
+channel = "1.100"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

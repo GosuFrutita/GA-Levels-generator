@@ -1,0 +1,4 @@
+# Finales de línea fijos para que los scripts funcionen en cualquier sistema.
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf

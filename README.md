@@ -11,9 +11,36 @@ aleatorio, lectura y escritura de PNG (incluido DEFLATE), verificador de
 jugabilidad, métricas, operadores genéticos, redes neuronales, estadística y
 gráficas.
 
-## Requisitos
+## Instalación rápida
 
-- Rust 1.100 o posterior (edición 2024).
+Basta con clonar el repositorio y ejecutar un script. El script instala o
+actualiza Rust (con rustup, sin permisos de administrador), compila el programa
+y descarga la versión de Godot del proyecto en `herramientas/` comprobando su
+suma SHA-512. Funciona desde cualquier carpeta: no hay rutas absolutas.
+
+```sh
+git clone https://github.com/GosuFrutita/GA-Levels-generator.git
+cd GA-Levels-generator
+sh scripts/preparar.sh          # Linux, macOS o Git Bash en Windows
+sh scripts/jugar.sh             # abre el juego (prepara lo que falte)
+```
+
+En Windows basta con hacer doble clic en `scripts\preparar.cmd` o
+`scripts\jugar.cmd` (usan PowerShell). Con `--sin-godot` (o `-SinGodot` en
+PowerShell) solo se prepara Rust y el programa.
+
+| Pieza | De dónde sale |
+| --- | --- |
+| Rust | `rust-toolchain.toml` fija la versión 1.100; rustup la instala sola la primera vez que se usa `cargo` en el repositorio |
+| Godot | `scripts/versiones.conf` fija la versión 4.7.2; se descarga del repositorio oficial en `herramientas/` (no se versiona) |
+| Modelos entrenados | Incluidos en `modelos/` |
+| Corpus VGLC | Solo para reentrenar la red: `scripts/descargar_vglc.sh` (o `.ps1`) |
+
+Requisitos previos: en Linux un compilador de C para enlazar (por ejemplo el
+paquete `build-essential`) y en macOS las herramientas de Xcode
+(`xcode-select --install`). En Windows x64 se usa la variante GNU de Rust, que
+trae su propio enlazador, así que no hace falta Visual Studio. Para usar otro
+Godot basta con indicar su ruta en la variable `GODOT`.
 
 ## Uso
 
@@ -24,6 +51,10 @@ cargo run --release -- ver resultados/prueba/mejor.txt
 cargo run --release -- dibujar resultados/prueba/mejor.txt mejor.png --escala 2
 cargo run --release -- comprobar resultados/prueba/mejor.txt
 ```
+
+Las rutas por omisión (`assets`, `modelos`, `resultados`...) se resuelven
+contra la raíz del proyecto, así que las órdenes funcionan desde cualquier
+directorio.
 
 `evolucionar` guarda en el directorio de salida el historial por generación
 (`historial.csv`), las gráficas (`aptitud.svg`, `objetivos.svg`,
@@ -39,7 +70,6 @@ tileset al azar) y prepara el siguiente en segundo plano mientras juegas, así
 hay niveles sin fin. Cada partida se registra en `resultados/partidas.csv`.
 
 ```sh
-cargo build --release
 sh scripts/jugar.sh                     # menú: modo infinito o de evolución
 sh scripts/jugar.sh --nivel=RUTA.json   # un nivel concreto (ver `nivelga exportar`)
 cargo run --release -- partidas         # compara la dificultad D con tus partidas
@@ -72,8 +102,8 @@ colisión), la caja de choque de cada enemigo con su zona de patrulla y la caja
 del jugador.
 
 Godot solo se usa para jugar: la generación, las métricas y el aprendizaje
-siguen hechos a mano en Rust. El script busca el ejecutable en la variable
-`GODOT`, en el `PATH` o en la carpeta de la versión anterior del proyecto.
+siguen hechos a mano en Rust. El script usa el Godot de la variable `GODOT` o,
+si no está definida, el de `herramientas/`, que descarga la primera vez.
 
 ## Modelos entrenados
 

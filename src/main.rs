@@ -77,11 +77,14 @@ OPCIONES DE `evolucionar`:
 
 fn evolucionar(mut args: Args) -> Result<()> {
     let cfg = cli::ga_config(&mut args)?;
-    let out = PathBuf::from(
-        args.take("salida")
-            .unwrap_or_else(|| format!("resultados/semilla_{}", cfg.seed)),
+    let out =
+        PathBuf::from(args.take("salida").unwrap_or_else(|| {
+            nivelga::paths::project(&format!("resultados/semilla_{}", cfg.seed))
+        }));
+    let assets = PathBuf::from(
+        args.take("recursos")
+            .unwrap_or_else(|| nivelga::paths::project("assets")),
     );
-    let assets = PathBuf::from(args.take("recursos").unwrap_or_else(|| "assets".into()));
     let ext = Externals::load(&mut args)?;
     let mut cfg = cfg;
     if ext.model.is_some() {
@@ -184,10 +187,12 @@ fn save_training(
 
 fn entrenar_nn(mut args: Args) -> Result<()> {
     use nivelga::naturalness::{self, TrainConfig};
-    let data = args.take("datos").unwrap_or_else(|| "data/vglc/smb".into());
+    let data = args
+        .take("datos")
+        .unwrap_or_else(|| nivelga::paths::project("data/vglc/smb"));
     let out = PathBuf::from(
         args.take("salida")
-            .unwrap_or_else(|| "modelos/naturalidad.nng".into()),
+            .unwrap_or_else(|| nivelga::paths::project("modelos/naturalidad.nng")),
     );
     let d = TrainConfig::default();
     let hidden = match args.take("ocultas") {
@@ -329,7 +334,7 @@ fn entrenar_rl(mut args: Args) -> Result<()> {
     let seeds = args.get("ejecuciones-ga", 32_u64)?;
     let out = PathBuf::from(
         args.take("salida")
-            .unwrap_or_else(|| "modelos/agente.rla".into()),
+            .unwrap_or_else(|| nivelga::paths::project("modelos/agente.rla")),
     );
     args.finish()?;
     eprintln!("generando currículo con {seeds} ejecuciones del GA (ancho {width})...");
@@ -521,7 +526,7 @@ fn entrenar_pg(mut args: Args) -> Result<()> {
     };
     let out = PathBuf::from(
         args.take("salida")
-            .unwrap_or_else(|| "resultados/pg".into()),
+            .unwrap_or_else(|| nivelga::paths::project("resultados/pg")),
     );
     args.finish()?;
     std::fs::create_dir_all(&out)?;
@@ -725,14 +730,13 @@ fn generar(mut args: Args) -> Result<()> {
     let generations = args.get("generaciones", generations)?;
     let population = args.get("poblacion", population)?;
     // La serie de la evolución se guarda junto al juego, que solo la carga.
-    let out = PathBuf::from(args.take("salida").unwrap_or_else(|| {
-        if evolution {
-            "godot/evolucion".into()
-        } else {
-            "resultados/juego/actual".into()
-        }
-    }));
-    let assets = PathBuf::from(args.take("recursos").unwrap_or_else(|| "assets".into()));
+    let default_out = if evolution {
+        "godot/evolucion"
+    } else {
+        "resultados/juego/actual"
+    };
+    let out = nivelga::paths::or_project(args.take("salida"), default_out);
+    let assets = nivelga::paths::or_project(args.take("recursos"), "assets");
     let ext = Externals::load(&mut args)?;
     args.finish()?;
     let checker = Checker::default();
@@ -900,9 +904,12 @@ fn exportar(mut args: Args) -> Result<()> {
     let level = load_level(&args)?;
     let out = PathBuf::from(
         args.take("salida")
-            .unwrap_or_else(|| "resultados/juego/exportado".into()),
+            .unwrap_or_else(|| nivelga::paths::project("resultados/juego/exportado")),
     );
-    let assets = PathBuf::from(args.take("recursos").unwrap_or_else(|| "assets".into()));
+    let assets = PathBuf::from(
+        args.take("recursos")
+            .unwrap_or_else(|| nivelga::paths::project("assets")),
+    );
     args.finish()?;
     let checker = Checker::default();
     let cfg = nivelga::fitness::FitnessConfig::default();
@@ -935,7 +942,7 @@ fn partidas(args: &Args) -> Result<()> {
         .positional
         .first()
         .cloned()
-        .unwrap_or_else(|| "resultados/partidas.csv".into());
+        .unwrap_or_else(|| nivelga::paths::project("resultados/partidas.csv"));
     args.finish()?;
     let text = std::fs::read_to_string(&path)?;
     let mut lines = text.lines();
@@ -1006,7 +1013,9 @@ fn partidas(args: &Args) -> Result<()> {
 /// personas (VGLC) para calibrar los objetivos de la aptitud.
 fn corpus(mut args: Args) -> Result<()> {
     use nivelga::metrics::{Features, MetricScratch};
-    let data = args.take("datos").unwrap_or_else(|| "data/vglc/smb".into());
+    let data = args
+        .take("datos")
+        .unwrap_or_else(|| nivelga::paths::project("data/vglc/smb"));
     args.finish()?;
     let levels = nivelga::vglc::load_dir(&data)?;
     let mut ms = MetricScratch::default();
@@ -1063,11 +1072,13 @@ fn jugar(mut args: Args) -> Result<()> {
     let level = load_level(&args)?;
     let path = args
         .take("agente")
-        .unwrap_or_else(|| "modelos/agente.rla".into());
+        .unwrap_or_else(|| nivelga::paths::project("modelos/agente.rla"));
     let cols = args.get("columnas", 60_usize)?;
     let delay = args.get("retardo", 80_u64)?;
     let seed = args.get("semilla", 0_u64)?;
-    let assets = args.take("recursos").unwrap_or_else(|| "assets".into());
+    let assets = args
+        .take("recursos")
+        .unwrap_or_else(|| nivelga::paths::project("assets"));
     args.finish()?;
     let agent = Agent::from_bytes(&std::fs::read(path)?)?;
     let checker = Checker::default();
@@ -1105,7 +1116,7 @@ fn experimento(mut args: Args) -> Result<()> {
     let threads = ga::effective_threads(args.get("hilos-experimento", 0_usize)?);
     let out = PathBuf::from(
         args.take("salida")
-            .unwrap_or_else(|| "resultados/experimentos".into()),
+            .unwrap_or_else(|| nivelga::paths::project("resultados/experimentos")),
     );
     let base = cli::ga_config(&mut args)?;
     let ext = Externals::load(&mut args)?;
@@ -1173,7 +1184,9 @@ fn ver(mut args: Args) -> Result<()> {
     let level = load_level(&args)?;
     let cols = args.get("columnas", 60_usize)?;
     let delay = args.get("retardo", 60_u64)?;
-    let assets = args.take("recursos").unwrap_or_else(|| "assets".into());
+    let assets = args
+        .take("recursos")
+        .unwrap_or_else(|| nivelga::paths::project("assets"));
     args.finish()?;
     let checker = Checker::default();
     let res = checker.check(&level, &mut PlayScratch::default());
@@ -1202,7 +1215,9 @@ fn dibujar(mut args: Args) -> Result<()> {
         .cloned()
         .ok_or_else(|| Error::Config("falta la ruta de salida".into()))?;
     let scale = args.get("escala", 2_u32)?;
-    let assets = args.take("recursos").unwrap_or_else(|| "assets".into());
+    let assets = args
+        .take("recursos")
+        .unwrap_or_else(|| nivelga::paths::project("assets"));
     args.finish()?;
     let img =
         report::render_with_path(&level, &Checker::default(), &Tilesets::load(assets)?, scale);
